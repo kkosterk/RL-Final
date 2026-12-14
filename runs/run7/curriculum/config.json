@@ -1,0 +1,29 @@
+{
+  "mode": "curriculum",
+  "total_steps": 1000000,
+  "seed": 0,
+  "out": "runs/run7",
+  "run_name": "curriculum",
+  "overwrite": false,
+  "device": "auto",
+  "n_envs": 16,
+  "n_stack": 4,
+  "last_level": 6,
+  "window": 100,
+  "eval_every": 50000,
+  "eval_episodes": 50,
+  "stage_eval_episodes": 100,
+  "log_every": 10,
+  "ppo": {
+    "n_steps": 128,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "epochs": 4,
+    "minibatches": 4,
+    "lr": 0.00025,
+    "entropy_coef": 0.01,
+    "value_coef": 0.5,
+    "max_grad_norm": 0.5
+  }
+}

@@ -1,0 +1,334 @@
+{
+  "mode": "curriculum",
+  "seed": 0,
+  "levels": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "finished": true,
+  "total_steps": 3000320,
+  "total_episodes": 7534,
+  "wall_seconds": 4818.784594535828,
+  "stages": [
+    {
+      "level": 1,
+      "name": "Open room",
+      "ended_because": "success_threshold",
+      "start_step": 0,
+      "end_step": 268288,
+      "steps": 268288,
+      "episodes": 1299,
+      "episodes_before": 0,
+      "wall_seconds": 405.731143951416,
+      "training": {
+        "episodes": 1299,
+        "mean_return": 0.6210275607893663,
+        "mean_steps": 205.40646651270208,
+        "success_rate": 0.6312548113933796,
+        "outcomes": {
+          "goal": 820,
+          "caught": 0,
+          "timeout": 479
+        },
+        "last_window": {
+          "episodes": 100,
+          "mean_return": 1.008998149371876,
+          "success_rate": 0.91
+        }
+      },
+      "eval": {
+        "level": 1,
+        "episodes": 100,
+        "greedy": true,
+        "success_rate": 0.81,
+        "caught_rate": 0.0,
+        "timeout_rate": 0.19,
+        "mean_return": 0.8724579731338592,
+        "std_return": 0.5917039771021844,
+        "mean_steps": 129.18
+      },
+      "eval_level6": {
+        "level": 6,
+        "episodes": 100,
+        "greedy": true,
+        "success_rate": 0.01,
+        "caught_rate": 0.18,
+        "timeout_rate": 0.81,
+        "mean_return": -0.6644318057998134,
+        "std_return": 0.23225042898570222,
+        "mean_steps": 516.96
+      },
+      "policy": "checkpoints/level1.pt"
+    },
+    {
+      "level": 2,
+      "name": "Obstacles",
+      "ended_because": "step_cap",
+      "start_step": 268288,
+      "end_step": 645120,
+      "steps": 376832,
+      "episodes": 1721,
+      "episodes_before": 1299,
+      "wall_seconds": 571.0704545974731,
+      "training": {
+        "episodes": 1721,
+        "mean_return": 0.7253803283435016,
+        "mean_steps": 217.74026728646135,
+        "success_rate": 0.6380011621150494,
+        "outcomes": {
+          "goal": 1098,
+          "caught": 0,
+          "timeout": 623
+        },
+        "last_window": {
+          "episodes": 100,
+          "mean_return": 0.7807045952004574,
+          "success_rate": 0.66
+        }
+      },
+      "eval": {
+        "level": 2,
+        "episodes": 100,
+        "greedy": true,
+        "success_rate": 0.69,
+        "caught_rate": 0.0,
+        "timeout_rate": 0.31,
+        "mean_return": 0.7908814609690481,
+        "std_return": 0.6664513283137989,
+        "mean_steps": 191.52
+      },
+      "eval_level6": {
+        "level": 6,
+        "episodes": 100,
+        "greedy": true,
+        "success_rate": 0.0,
+        "caught_rate": 0.11,
+        "timeout_rate": 0.89,
+        "mean_return": -0.6447694739601088,
+        "std_return": 0.1671189823008582,
+        "mean_steps": 549.34
+      },
+      "policy": "checkpoints/level2.pt"
+    },
+    {
+      "level": 3,
+      "name": "Stationary guard",
+      "ended_because": "success_threshold",
+      "start_step": 645120,
+      "end_step": 698368,
+      "steps": 53248,
+      "episodes": 179,
+      "episodes_before": 3020,
+      "wall_seconds": 121.60365867614746,
+      "training": {
+        "episodes": 179,
+        "mean_return": 0.48749932682900715,
+        "mean_steps": 287.81564245810057,
+        "success_rate": 0.5418994413407822,
+        "outcomes": {
+          "goal": 97,
+          "caught": 0,
+          "timeout": 82
+        },
+        "last_window": {
+          "episodes": 100,
+          "mean_return": 1.0256023671181276,
+          "success_rate": 0.93
+        }
+      },
+      "eval": {
+        "level": 3,
+        "episodes": 100,
+        "greedy": true,
+        "success_rate": 0.4,
+        "caught_rate": 0.0,
+        "timeout_rate": 0.6,
+        "mean_return": 0.3101578985548779,
+        "std_return": 0.7287189661100447,
+        "mean_steps": 282.44
+      },
+      "eval_level6": {
+        "level": 6,
+        "episodes": 100,
+        "greedy": true,
+        "success_rate": 0.0,
+        "caught_rate": 0.1,
+        "timeout_rate": 0.9,
+        "mean_return": -0.6296204599911452,
+        "std_return": 0.11456308043520186,
+        "mean_steps": 545.67
+      },
+      "policy": "checkpoints/level3.pt"
+    },
+    {
+      "level": 4,
+      "name": "One patrol",
+      "ended_because": "success_threshold",
+      "start_step": 698368,
+      "end_step": 800768,
+      "steps": 102400,
+      "episodes": 463,
+      "episodes_before": 3199,
+      "wall_seconds": 207.76272773742676,
+      "training": {
+        "episodes": 463,
+        "mean_return": 0.6488007902789474,
+        "mean_steps": 218.12526997840172,
+        "success_rate": 0.7278617710583153,
+        "outcomes": {
+          "goal": 337,
+          "caught": 67,
+          "timeout": 59
+        },
+        "last_window": {
+          "episodes": 100,
+          "mean_return": 0.9913540198482024,
+          "success_rate": 0.91
+        }
+      },
+      "eval": {
+        "level": 4,
+        "episodes": 100,
+        "greedy": true,
+        "success_rate": 0.81,
+        "caught_rate": 0.0,
+        "timeout_rate": 0.19,
+        "mean_return": 0.8753705868606425,
+        "std_return": 0.6207459943309763,
+        "mean_steps": 229.55
+      },
+      "eval_level6": {
+        "level": 6,
+        "episodes": 100,
+        "greedy": true,
+        "success_rate": 0.0,
+        "caught_rate": 0.09,
+        "timeout_rate": 0.91,
+        "mean_return": -0.621443908381583,
+        "std_return": 0.11696066296410969,
+        "mean_steps": 551.57
+      },
+      "policy": "checkpoints/level4.pt"
+    },
+    {
+      "level": 5,
+      "name": "Two patrols",
+      "ended_because": "step_cap",
+      "start_step": 800768,
+      "end_step": 1177600,
+      "steps": 376832,
+      "episodes": 483,
+      "episodes_before": 3662,
+      "wall_seconds": 626.0008687973022,
+      "training": {
+        "episodes": 483,
+        "mean_return": -0.7800883661112272,
+        "mean_steps": 767.7950310559006,
+        "success_rate": 0.002070393374741201,
+        "outcomes": {
+          "goal": 1,
+          "caught": 40,
+          "timeout": 442
+        },
+        "last_window": {
+          "episodes": 100,
+          "mean_return": -0.7696113877102354,
+          "success_rate": 0.0
+        }
+      },
+      "eval": {
+        "level": 5,
+        "episodes": 100,
+        "greedy": true,
+        "success_rate": 0.0,
+        "caught_rate": 0.11,
+        "timeout_rate": 0.89,
+        "mean_return": -0.7764605841314551,
+        "std_return": 0.09582541147834728,
+        "mean_steps": 724.64
+      },
+      "eval_level6": {
+        "level": 6,
+        "episodes": 100,
+        "greedy": true,
+        "success_rate": 0.0,
+        "caught_rate": 0.14,
+        "timeout_rate": 0.86,
+        "mean_return": -0.6589495054477083,
+        "std_return": 0.17057208309023986,
+        "mean_steps": 542.22
+      },
+      "policy": "checkpoints/level5.pt"
+    },
+    {
+      "level": 6,
+      "name": "Random",
+      "ended_because": "total_steps",
+      "start_step": 1177600,
+      "end_step": 3000320,
+      "steps": 1822720,
+      "episodes": 3389,
+      "episodes_before": 4145,
+      "wall_seconds": 2886.591039419174,
+      "training": {
+        "episodes": 3389,
+        "mean_return": -0.6419969535558843,
+        "mean_steps": 536.24048391856,
+        "success_rate": 0.0,
+        "outcomes": {
+          "goal": 0,
+          "caught": 582,
+          "timeout": 2807
+        },
+        "last_window": {
+          "episodes": 100,
+          "mean_return": -0.582829808487044,
+          "success_rate": 0.0
+        }
+      },
+      "eval": {
+        "level": 6,
+        "episodes": 100,
+        "greedy": true,
+        "success_rate": 0.0,
+        "caught_rate": 0.15,
+        "timeout_rate": 0.85,
+        "mean_return": -0.6348706716333683,
+        "std_return": 0.21446172517766446,
+        "mean_steps": 545.72
+      },
+      "eval_level6": {
+        "level": 6,
+        "episodes": 100,
+        "greedy": true,
+        "success_rate": 0.0,
+        "caught_rate": 0.15,
+        "timeout_rate": 0.85,
+        "mean_return": -0.6348706716333683,
+        "std_return": 0.21446172517766446,
+        "mean_steps": 545.72
+      },
+      "policy": "checkpoints/level6.pt"
+    }
+  ],
+  "final": {
+    "level_reached": 6,
+    "reached_level6": true,
+    "eval_level6": {
+      "level": 6,
+      "episodes": 100,
+      "greedy": true,
+      "success_rate": 0.0,
+      "caught_rate": 0.15,
+      "timeout_rate": 0.85,
+      "mean_return": -0.6348706716333683,
+      "std_return": 0.21446172517766446,
+      "mean_steps": 545.72
+    },
+    "policy": "checkpoints/final.pt"
+  }
+}

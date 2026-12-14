@@ -1,0 +1,17 @@
+mode curriculum  levels [1]  total steps 300000  device cuda  -> runs/run6/level1_check
+step     20480  level 1  episodes    268  success 0.14  return -0.106  entropy 2.081  kl 0.0031  887 steps/s
+step     40960  level 1  episodes    564  success 0.33  return +0.148  entropy 1.984  kl 0.0062  903 steps/s
+step     61440  level 1  episodes    986  success 0.87  return +0.921  entropy 1.768  kl 0.0114  907 steps/s
+step     81920  level 1  episodes   2170  success 1.00  return +1.182  entropy 0.962  kl 0.0106  906 steps/s
+step    102400  level 1  episodes   3873  success 1.00  return +1.186  entropy 0.568  kl 0.0074  904 steps/s
+step    122880  level 1  episodes   5713  success 1.00  return +1.190  entropy 0.532  kl 0.0110  901 steps/s
+step    143360  level 1  episodes   7529  success 1.00  return +1.191  entropy 0.510  kl 0.0113  900 steps/s
+step    163840  level 1  episodes   9376  success 1.00  return +1.193  entropy 0.526  kl 0.0077  898 steps/s
+step    184320  level 1  episodes  11180  success 1.00  return +1.188  entropy 0.428  kl 0.0098  897 steps/s
+step    204800  level 1  episodes  13047  success 1.00  return +1.196  entropy 0.383  kl 0.0074  895 steps/s
+step    225280  level 1  episodes  14906  success 1.00  return +1.194  entropy 0.409  kl 0.0052  894 steps/s
+step    245760  level 1  episodes  16709  success 1.00  return +1.185  entropy 0.421  kl 0.0098  893 steps/s
+step    266240  level 1  episodes  18570  success 1.00  return +1.192  entropy 0.364  kl 0.0085  893 steps/s
+step    286720  level 1  episodes  20454  success 1.00  return +1.189  entropy 0.371  kl 0.0107  892 steps/s
+[level 1 ended: total_steps] episodes 21759  steps 301056  eval success 1.00  eval return +1.188  level-6 success 0.00  -> runs/run6/level1_check/checkpoints/level1.pt
+done: 301056 steps, 21759 episodes, level-6 success 0.00, return -0.812  -> runs/run6/level1_check/summary.json

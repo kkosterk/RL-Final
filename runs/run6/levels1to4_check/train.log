@@ -1,0 +1,25 @@
+mode curriculum  levels [1, 2, 3, 4]  total steps 400000  device cuda  -> runs/run6/levels1to4_check
+step     20480  level 1  episodes    269  success 0.16  return -0.073  entropy 1.908  kl 0.0050  805 steps/s
+step     40960  level 1  episodes    563  success 0.26  return +0.042  entropy 1.995  kl 0.0064  823 steps/s
+step     61440  level 1  episodes    935  success 0.80  return +0.802  entropy 1.961  kl 0.0084  825 steps/s
+[level 1 ended: success_threshold] episodes 1152  steps 69632  eval success 0.42  eval return +0.337  level-6 success 0.02  -> runs/run6/levels1to4_check/checkpoints/level1.pt
+step     81920  level 2  episodes   1297  success 0.06  return -0.163  entropy 1.798  kl 0.0085  793 steps/s
+[level 2 ended: success_threshold] episodes 443  steps 28672  eval success 1.00  eval return +1.238  level-6 success 0.00  -> runs/run6/levels1to4_check/checkpoints/level2.pt
+step    102400  level 3  episodes   1649  success 0.02  return -0.265  entropy 1.366  kl 0.0086  763 steps/s
+step    122880  level 3  episodes   1909  success 0.12  return -0.048  entropy 1.265  kl 0.0123  763 steps/s
+[level 3 ended: success_threshold] episodes 671  steps 43008  eval success 0.67  eval return +0.773  level-6 success 0.00  -> runs/run6/levels1to4_check/checkpoints/level3.pt
+step    143360  level 4  episodes   2308  success 0.31  return -0.333  entropy 0.733  kl 0.0049  723 steps/s
+step    163840  level 4  episodes   2790  success 0.89  return +0.905  entropy 0.879  kl 0.0087  728 steps/s
+step    184320  level 4  episodes   3434  success 0.97  return +1.124  entropy 0.684  kl 0.0108  731 steps/s
+step    204800  level 4  episodes   4226  success 0.99  return +1.190  entropy 0.428  kl 0.0120  733 steps/s
+step    225280  level 4  episodes   5102  success 1.00  return +1.209  entropy 0.412  kl 0.0108  735 steps/s
+step    245760  level 4  episodes   5998  success 1.00  return +1.212  entropy 0.350  kl 0.0102  737 steps/s
+step    266240  level 4  episodes   6940  success 0.97  return +1.162  entropy 0.351  kl 0.0100  738 steps/s
+step    286720  level 4  episodes   7919  success 0.99  return +1.206  entropy 0.368  kl 0.0098  740 steps/s
+step    307200  level 4  episodes   8919  success 0.98  return +1.183  entropy 0.270  kl 0.0092  741 steps/s
+step    327680  level 4  episodes   9935  success 0.98  return +1.178  entropy 0.279  kl 0.0173  741 steps/s
+step    348160  level 4  episodes  10944  success 0.98  return +1.187  entropy 0.250  kl 0.0142  742 steps/s
+step    368640  level 4  episodes  11970  success 1.00  return +1.227  entropy 0.259  kl 0.0109  743 steps/s
+step    389120  level 4  episodes  12995  success 1.00  return +1.227  entropy 0.208  kl 0.0051  744 steps/s
+[level 4 ended: total_steps] episodes 11347  steps 260096  eval success 1.00  eval return +1.227  level-6 success 0.00  -> runs/run6/levels1to4_check/checkpoints/level4.pt
+done: 401408 steps, 13613 episodes, level-6 success 0.00, return -0.760  -> runs/run6/levels1to4_check/summary.json

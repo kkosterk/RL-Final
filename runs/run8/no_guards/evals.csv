@@ -1,0 +1,4 @@
+kind,global_step,train_episodes,train_level,level,episodes,greedy,success_rate,caught_rate,timeout_rate,mean_return,std_return,mean_steps
+periodic,100352,2252,6,6,50,True,1.0,0.0,0.0,1.2579713995648982,0.005855520761701842,15.0
+periodic,200704,8771,6,6,50,True,1.0,0.0,0.0,1.2579713995648985,0.0058555207617018434,15.0
+stage_end,301056,15362,6,6,100,True,1.0,0.0,0.0,1.2565630734528297,0.005938730524040735,15.0

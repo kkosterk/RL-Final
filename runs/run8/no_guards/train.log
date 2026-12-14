@@ -1,0 +1,17 @@
+mode level6  levels [6]  total steps 300000  device cuda  -> runs/run8/no_guards
+step     20480  level 6  episodes    145  success 0.50  return +0.130  entropy 2.040  kl 0.0079  823 steps/s
+step     40960  level 6  episodes    308  success 0.52  return +0.180  entropy 1.787  kl 0.0060  834 steps/s
+step     61440  level 6  episodes    493  success 0.81  return +0.622  entropy 1.896  kl 0.0129  832 steps/s
+step     81920  level 6  episodes   1182  success 1.00  return +1.234  entropy 0.913  kl 0.0150  824 steps/s
+step    102400  level 6  episodes   2380  success 1.00  return +1.252  entropy 0.533  kl 0.0072  815 steps/s
+step    122880  level 6  episodes   3690  success 1.00  return +1.256  entropy 0.341  kl 0.0027  811 steps/s
+step    143360  level 6  episodes   5030  success 1.00  return +1.257  entropy 0.256  kl 0.0045  808 steps/s
+step    163840  level 6  episodes   6354  success 1.00  return +1.252  entropy 0.366  kl 0.0091  805 steps/s
+step    184320  level 6  episodes   7703  success 1.00  return +1.256  entropy 0.233  kl 0.0033  803 steps/s
+step    204800  level 6  episodes   9038  success 1.00  return +1.256  entropy 0.295  kl 0.0051  800 steps/s
+step    225280  level 6  episodes  10374  success 1.00  return +1.253  entropy 0.383  kl 0.0119  799 steps/s
+step    245760  level 6  episodes  11721  success 1.00  return +1.256  entropy 0.259  kl 0.0063  798 steps/s
+step    266240  level 6  episodes  13060  success 1.00  return +1.256  entropy 0.331  kl 0.0049  797 steps/s
+step    286720  level 6  episodes  14419  success 1.00  return +1.257  entropy 0.291  kl 0.0046  797 steps/s
+[level 6 ended: total_steps] episodes 15362  steps 301056  eval success 1.00  eval return +1.257  level-6 success 1.00  -> runs/run8/no_guards/checkpoints/level6.pt
+done: 301056 steps, 15362 episodes, level-6 success 1.00, return +1.257  -> runs/run8/no_guards/summary.json
