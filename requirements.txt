@@ -2,3 +2,4 @@ gymnasium>=1.0
 numpy>=2.0
 pygame>=2.5
 pytest>=8.0
+torch>=2.0

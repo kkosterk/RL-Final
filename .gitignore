@@ -13,5 +13,14 @@ dist/
 .pytest_cache/
 .idea/
 
+# Training output: result tables and logs are kept. Checkpoints are not, except
+# the final policy of runs 7-10, which the viewer can replay.
+runs/**/checkpoints/*.pt
+!runs/run7/*/checkpoints/final.pt
+!runs/run8/*/checkpoints/final.pt
+!runs/run9/*/checkpoints/final.pt
+!runs/run10/*/checkpoints/final.pt
+slurm-*.out
+
 # Local secrets
 .env

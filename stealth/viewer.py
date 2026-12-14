@@ -18,7 +18,7 @@ import random
 import numpy as np
 
 from .env import DISCRETE_DIRECTIONS, StealthEnv
-from .levels import N_LEVELS
+from .levels import N_LEVELS, RANDOM, TEST_LEVELS
 from .policies import load_policy
 from .renderer import Renderer, ViewOptions
 
@@ -30,8 +30,13 @@ def _blank_stats() -> dict:
             "return": 0.0, "steps": 0}
 
 
-def run(level: int = 1, policy: str = "human", seed: int | None = None,
-        fps: int = 30, tile_px: int = 40, episodes: int | None = None,
+def _stats_key(level):
+    """The level's number, or "6a" etc. for a test level."""
+    return level.label if level.variant else level.number
+
+
+def run(level=1, policy: str = "human", seed: int | None = None,
+        fps: int = 6, tile_px: int = 40, episodes: int | None = None,
         max_frames: int | None = None) -> dict:
     """Open the viewer. Returns per-level statistics when it closes.
 
@@ -46,7 +51,7 @@ def run(level: int = 1, policy: str = "human", seed: int | None = None,
     pol = load_policy(policy, env)
     policy_name = getattr(pol, "name", policy)
     options = ViewOptions()
-    stats: dict[int, dict] = {}
+    stats: dict = {}
 
     ep_seed = random.randrange(1_000_000) if seed is None else int(seed)
     speed_i = SPEEDS.index(1)
@@ -80,7 +85,7 @@ def run(level: int = 1, policy: str = "human", seed: int | None = None,
         obs, _, terminated, truncated, info = env.step(action)
         trail.append(env.agent_pos)
         if terminated or truncated:
-            s = stats.setdefault(env.level.number, _blank_stats())
+            s = stats.setdefault(_stats_key(env.level), _blank_stats())
             s["episodes"] += 1
             s[env.outcome] += 1
             s["return"] += env.episode_return
@@ -131,7 +136,7 @@ def run(level: int = 1, policy: str = "human", seed: int | None = None,
         if episodes is not None and finished >= episodes and hold <= 0:
             running = False
 
-        s = stats.get(env.level.number, _blank_stats())
+        s = stats.get(_stats_key(env.level), _blank_stats())
         rate = f"{100 * s['goal'] / s['episodes']:.0f}%" if s["episodes"] else "-"
         hud = {
             "left": f"policy {policy_name}   seed {ep_seed}   speed {speed:g}x"
@@ -161,13 +166,18 @@ def main(argv=None) -> None:
     parser = argparse.ArgumentParser(
         prog="python -m stealth.viewer", description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--level", type=int, default=1, choices=range(1, N_LEVELS + 1))
+    parser.add_argument("--level", default=1,
+                        choices=[*range(1, N_LEVELS + 1), *TEST_LEVELS, RANDOM],
+                        type=lambda v: v if v in (*TEST_LEVELS, RANDOM) else int(v),
+                        help=f"1-{N_LEVELS}, a test level ({', '.join(TEST_LEVELS)}: level 6 "
+                             f"with other guards), or {RANDOM!r} for a new generated map "
+                             f"each episode")
     parser.add_argument("--policy", default="human",
                         help="human, random, scripted, beeline, or module:factory "
                              "where factory(env) returns policy(obs, info) -> action")
     parser.add_argument("--seed", type=int, default=None,
                         help="seed of the first episode (default: random)")
-    parser.add_argument("--fps", type=int, default=30,
+    parser.add_argument("--fps", type=int, default=6,
                         help="frames per second at 1x speed; 0 = uncapped")
     parser.add_argument("--tile", type=int, default=40, help="pixels per tile")
     parser.add_argument("--episodes", type=int, default=None,

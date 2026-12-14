@@ -25,7 +25,7 @@ class GuardSpec:
     """
     waypoints: tuple[tuple[float, float], ...]
     loop: bool = False
-    speed: float = 0.1
+    speed: float = 1.0        # one tile per step, the same as the agent
     radius: float = 1.5
     pauses: tuple[int, ...] = ()
     phase: int = 0
@@ -40,7 +40,7 @@ def stationary(x: float, y: float, radius: float = 1.5) -> GuardSpec:
 
 
 def patrol(points: Sequence[tuple[float, float]], *, loop: bool = False,
-           speed: float = 0.1, radius: float = 1.5, pause: int = 0,
+           speed: float = 1.0, radius: float = 1.5, pause: int = 0,
            phase: int = 0) -> GuardSpec:
     """Patrol through ``points``, pausing ``pause`` steps at each of them."""
     pts = tuple((float(x), float(y)) for x, y in points)

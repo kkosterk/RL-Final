@@ -81,7 +81,7 @@ def test_every_guard_covers_the_route(levels):
 
 def test_guards_stop_the_direct_walk():
     """Walking the shortest path and ignoring the guards gets the agent caught."""
-    env = StealthEnv(level=6)
+    env = StealthEnv(level="random")
     beeline = ScriptedPolicy(env, ignore_guards=True)
     outcomes = [run_episode(env, beeline, seed)["outcome"] for seed in range(N_SEEDS)]
     caught = outcomes.count("caught")
@@ -90,7 +90,7 @@ def test_guards_stop_the_direct_walk():
 
 
 def test_every_random_level_can_be_beaten():
-    env = StealthEnv(level=6)
+    env = StealthEnv(level="random")
     solver = ScriptedPolicy(env)
     outcomes = [run_episode(env, solver, seed)["outcome"] for seed in range(N_SEEDS)]
     wins = outcomes.count("goal")

@@ -36,7 +36,7 @@ def _shift(a: np.ndarray, dc: int, dr: int) -> np.ndarray:
 def plan_path(walls: np.ndarray, start: Tile, goal: Tile,
               guard_traj: np.ndarray | None = None,
               radii: np.ndarray | None = None, *, t0: int = 0,
-              agent_speed: float = 0.2, margin: float = 0.15,
+              agent_speed: float = 1.0, margin: float = 0.15,
               horizon: int | None = None) -> list[Tile] | None:
     """Fastest safe tile sequence from ``start`` to ``goal``.
 

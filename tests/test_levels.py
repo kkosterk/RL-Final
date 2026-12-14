@@ -3,9 +3,9 @@ import numpy as np
 import pytest
 
 from stealth import StealthEnv
-from stealth.entities import patrol_period
+from stealth.entities import patrol_period, simulate_guards
 from stealth.geometry import grid_bfs, grid_path, tile_center, tile_of
-from stealth.levels import GRID_H, GRID_W, LevelSpec, get_level
+from stealth.levels import GRID_H, GRID_W, TEST_LEVELS, LevelSpec, get_level
 from stealth.policies import ScriptedPolicy
 
 from conftest import run_episode
@@ -29,7 +29,7 @@ def outcomes(level, policy_kwargs=None, seeds=SEEDS):
 # --------------------------------------------------------------------------
 # Layout
 # --------------------------------------------------------------------------
-@pytest.mark.parametrize("number", range(1, 6))
+@pytest.mark.parametrize("number", range(1, 7))
 def test_map_is_well_formed(number):
     level = get_level(number)
     walls = level.walls
@@ -45,14 +45,17 @@ def test_map_is_well_formed(number):
 
 
 def test_guard_counts():
-    assert [len(get_level(n).guards) for n in range(1, 6)] == [0, 0, 1, 1, 2]
+    assert [len(get_level(n).guards) for n in range(1, 7)] == [0, 0, 1, 1, 2, 3]
     assert get_level(3).guards[0].is_stationary
-    assert not any(g.is_stationary for n in (4, 5) for g in get_level(n).guards)
+    assert not any(g.is_stationary for n in (4, 5, 6) for g in get_level(n).guards)
     a, b = get_level(5).guards
     assert a.waypoints != b.waypoints          # two different routes
+    # Level 6 is level 5 with one more patrol.
+    assert get_level(6).guards[:2] == (a, b) and get_level(6).guards[2].waypoints != a.waypoints
+    assert np.array_equal(get_level(6).walls, get_level(5).walls)
 
 
-@pytest.mark.parametrize("number", range(1, 6))
+@pytest.mark.parametrize("number", range(1, 7))
 def test_goal_moves_between_set_positions(number):
     level = get_level(number)
     assert len(level.goal_tiles) >= 3
@@ -64,7 +67,7 @@ def test_goal_moves_between_set_positions(number):
     assert seen == set(level.goal_tiles)       # every spot gets used, and no others
 
 
-@pytest.mark.parametrize("number", (3, 4, 5))
+@pytest.mark.parametrize("number", (3, 4, 5, 6))
 def test_spawn_and_goals_are_never_inside_a_detection_radius(number):
     level = get_level(number)
     traj, radii = level.guard_trajectory(level.max_steps)   # covers the whole route
@@ -101,7 +104,7 @@ def _count_separate_routes(level: LevelSpec, avoid_guards: bool) -> int:
                 blocked[row, col] = True
 
 
-@pytest.mark.parametrize("number", (3, 4, 5))
+@pytest.mark.parametrize("number", (3, 4, 5, 6))
 def test_guarded_levels_are_open(number):
     """Several separate ways through to every goal, not one corridor."""
     level = get_level(number)
@@ -114,7 +117,7 @@ def test_guarded_levels_are_open(number):
 # --------------------------------------------------------------------------
 # Behaviour
 # --------------------------------------------------------------------------
-@pytest.mark.parametrize("number", range(1, 6))
+@pytest.mark.parametrize("number", range(1, 7))
 def test_solver_beats_every_hand_made_level(number):
     level = get_level(number)
     for goal in level.goal_tiles:
@@ -157,7 +160,7 @@ def test_level_3_going_round_the_guard_costs_time():
         assert safe >= (tiles + 2) / env.agent_speed - 5       # at least two tiles further
 
 
-@pytest.mark.parametrize("number", (4, 5))
+@pytest.mark.parametrize("number", (4, 5, 6))
 def test_patrols_start_somewhere_different_every_episode(number):
     env = StealthEnv(level=number)
     base = get_level(number)
@@ -168,7 +171,10 @@ def test_patrols_start_somewhere_different_every_episode(number):
             assert guard.spec.waypoints == spec.waypoints      # same route
             assert 0 <= guard.spec.phase < patrol_period(spec)
             starts[i].add((round(guard.x, 2), round(guard.y, 2)))
-    assert all(len(s) > 0.6 * len(SEEDS) for s in starts)
+    for spec, seen in zip(base.guards, starts):         # most of the spots on its route
+        traj, _ = simulate_guards([spec], patrol_period(spec))
+        spots = {(round(x, 2), round(y, 2)) for x, y in traj[:, 0]}
+        assert seen <= spots and len(seen) > 0.6 * len(spots)
 
     env.reset(seed=3)
     first = [(g.x, g.y) for g in env.guards]
@@ -196,19 +202,100 @@ def _free_passage_fraction(number: int) -> float:
                                tile_of(*env.goal_pos))) - 1
         info = run_episode(env, solver, seed)
         assert info["outcome"] == "goal"
-        # a few steps of slack for the walk from the spawn point to the tile centre
-        free += info["steps"] <= direct / env.agent_speed + 4
+        free += info["steps"] <= direct / env.agent_speed
     return free / len(SEEDS)
 
 
-def test_patrols_have_to_be_watched_and_level_5_is_tighter_than_level_4():
-    walk4 = outcomes(4, BEELINE).count("goal") / len(SEEDS)
-    walk5 = outcomes(5, BEELINE).count("goal") / len(SEEDS)
-    free4, free5 = _free_passage_fraction(4), _free_passage_fraction(5)
-    print(f"walking straight at the goal succeeds: level 4 {walk4:.0%}, level 5 {walk5:.0%}")
-    print(f"guards cost the solver nothing: level 4 {free4:.0%}, level 5 {free5:.0%}")
+def test_patrols_have_to_be_watched_and_each_level_is_tighter_than_the_last():
+    seeds = range(150)
+    walk4, walk5, walk6 = (outcomes(n, BEELINE, seeds).count("goal") / len(seeds)
+                           for n in (4, 5, 6))
+    free4, free5, free6 = (_free_passage_fraction(n) for n in (4, 5, 6))
+    print(f"walking straight at the goal succeeds: level 4 {walk4:.0%}, level 5 {walk5:.0%}, "
+          f"level 6 {walk6:.0%}")
+    print(f"guards cost the solver nothing: level 4 {free4:.0%}, level 5 {free5:.0%}, "
+          f"level 6 {free6:.0%}")
     # Ignoring the guards works on some episodes and fails on others, so the
     # agent cannot succeed reliably without looking at where the guards are.
-    assert 0.0 < walk4 < 1.0
-    assert walk5 < walk4
-    assert 0.0 < free5 < free4 < 1.0   # two guards leave fewer free moments
+    assert 0.0 < walk6 < walk5 < walk4 < 1.0
+    assert 0.0 < free6 < free5 < free4 < 1.0   # each extra guard leaves fewer free moments
+
+
+# --------------------------------------------------------------------------
+# Test levels 6a-6c: level 6 with other guards
+# --------------------------------------------------------------------------
+@pytest.mark.parametrize("key", TEST_LEVELS)
+def test_test_levels_change_only_the_guards(key):
+    six, level = get_level(6), get_level(key)
+    assert level.label == key and level.number == 6 and level.name != six.name
+    assert np.array_equal(level.walls, six.walls)
+    assert level.start_tiles == six.start_tiles and level.goal_tiles == six.goal_tiles
+    assert level.max_steps == six.max_steps and level.random_phase
+    assert len(level.guards) == len(six.guards) == 3
+    assert not set(level.guards) & set(six.guards)          # not one guard is the same
+
+
+def test_test_levels_differ_from_level_6_in_the_way_their_names_say():
+    def routes(level):
+        return [set(g.waypoints) for g in level.guards]
+
+    six, a, b, c = (get_level(k) for k in (6, "6a", "6b", "6c"))
+    # 6a: same routes walked the same way, other timing.
+    assert [g.waypoints for g in a.guards] == [g.waypoints for g in six.guards]
+    assert all(patrol_period(x) != patrol_period(y) for x, y in zip(a.guards, six.guards))
+    # 6b: still two up-and-down patrols and one round the block, on other routes.
+    assert [(len(g.waypoints), g.loop) for g in b.guards] == \
+           [(len(g.waypoints), g.loop) for g in six.guards]
+    assert all(x.waypoints != y.waypoints for x, y in zip(b.guards, six.guards))
+    assert routes(b)[1] == routes(six)[1]                   # same block, other direction
+    # 6c: a guard that stands still and two that walk left and right; level 6 has neither.
+    assert [g.is_stationary for g in c.guards] == [True, False, False]
+    for g in c.guards[1:]:
+        (x0, y0), (x1, y1) = g.waypoints
+        assert y0 == y1 and x0 != x1
+    assert not any(g.is_stationary for g in six.guards)
+
+
+@pytest.mark.parametrize("key", TEST_LEVELS)
+def test_test_level_guards_keep_to_the_floor_and_away_from_starts_and_goals(key):
+    level = get_level(key)
+    traj, radii = level.guard_trajectory(level.max_steps)
+    assert np.allclose(traj % 1.0, 0.5)                     # always on a tile centre
+    assert not any(level.walls[int(y), int(x)] for x, y in traj.reshape(-1, 2))
+    for start in level.start_tiles:
+        x, y = tile_center(start)
+        assert (np.hypot(traj[:, :, 0] - x, traj[:, :, 1] - y) > radii[None, :] + 1.0).all()
+    for goal in level.goal_tiles:
+        x, y = tile_center(goal)
+        assert (np.hypot(traj[:, :, 0] - x, traj[:, :, 1] - y) > radii[None, :]).all()
+
+
+@pytest.mark.parametrize("key", TEST_LEVELS)
+def test_solver_beats_every_test_level(key):
+    level = get_level(key)
+    for goal in level.goal_tiles:
+        env = StealthEnv(level=one_goal(level, goal))
+        solver = ScriptedPolicy(env)
+        for seed in range(20):
+            info = run_episode(env, solver, seed)
+            assert solver.solved and info["outcome"] == "goal", (key, goal, seed, info)
+
+
+def test_test_levels_are_about_as_hard_as_level_6():
+    """They test other guards, not a harder problem: the solver needs about as
+    long as on level 6, and walking straight at the goal fails as often."""
+    seeds = range(150)
+
+    def solver_steps(level):
+        env = StealthEnv(level=level)
+        solver = ScriptedPolicy(env)
+        return np.mean([run_episode(env, solver, s)["steps"] for s in seeds])
+
+    base = solver_steps(6)
+    for key in TEST_LEVELS:
+        steps = solver_steps(key)
+        walk = outcomes(key, BEELINE, seeds).count("goal") / len(seeds)
+        print(f"level {key}: solver {steps:.1f} steps (level 6: {base:.1f}), "
+              f"walking straight at the goal succeeds {walk:.0%}")
+        assert abs(steps - base) < 2.0
+        assert walk < 0.25

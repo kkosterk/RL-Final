@@ -110,7 +110,7 @@ class Renderer:
 
     def _draw_hud(self, env, hud: dict) -> None:
         level = env.level
-        left = f"Level {level.number}: {level.name}"
+        left = f"Level {level.label}: {level.name}"
         right = f"step {env.steps}/{env.max_steps}   return {env.episode_return:+.2f}"
         self.screen.blit(self.font.render(left, True, TEXT), (10, 7))
         surf = self.font.render(right, True, TEXT)

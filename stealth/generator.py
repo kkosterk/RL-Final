@@ -1,4 +1,5 @@
-"""Level 6: pseudo-random levels built around the route the agent would take.
+"""Random levels (``StealthEnv(level="random")``), built around the route the
+agent would take. Not part of the six-level curriculum.
 
 Nothing is scattered blindly. Each piece is placed where it matters:
 
@@ -20,7 +21,7 @@ import numpy as np
 
 from .entities import GuardSpec, simulate_guards
 from .geometry import Tile, grid_bfs, grid_path, tile_center
-from .levels import AGENT_SPEED, GRID_H, GRID_W, LEVEL_NAMES, N_LEVELS, LevelSpec
+from .levels import AGENT_SPEED, GRID_H, GRID_W, LevelSpec
 from .planner import plan_path, steps_per_tile
 
 
@@ -33,9 +34,9 @@ class RandomLevelConfig:
     n_guards: tuple[int, int] = (1, 3)
     stationary_prob: float = 0.35         # chance a guard does not patrol
     guard_radius: tuple[float, float] = (1.2, 1.6)
-    guard_speed: tuple[float, float] = (0.08, 0.12)
-    patrol_pause: tuple[int, int] = (0, 15)   # steps paused at patrol ends
-    max_steps: int = 600
+    guard_speed: tuple[float, float] = (1.0, 1.0)   # one tile per step, like the agent
+    patrol_pause: tuple[int, int] = (0, 3)    # steps paused at patrol ends
+    max_steps: int = 120
     max_attempts: int = 100
 
 
@@ -79,8 +80,7 @@ def _attempt(rng, cfg: RandomLevelConfig, n_guards: int,
             return None
         guards = settled
 
-    return LevelSpec(N_LEVELS, LEVEL_NAMES[N_LEVELS], walls, (start,), (goal,),
-                     guards, cfg.max_steps)
+    return LevelSpec(0, "Random", walls, (start,), (goal,), guards, cfg.max_steps)
 
 
 # --------------------------------------------------------------------------

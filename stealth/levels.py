@@ -1,4 +1,5 @@
-"""Level definitions: world constants, hand-made levels 1-5, and the dispatcher.
+"""Level definitions: world constants, the six hand-made levels, three test
+levels, and the dispatcher.
 
 Maps are ASCII, 20 x 14 tiles:
     #  wall        .  floor
@@ -17,7 +18,7 @@ from .geometry import Tile, distance_field
 GRID_W, GRID_H = 20, 14
 
 AGENT_RADIUS = 0.3
-AGENT_SPEED = 0.2   # tiles per step at full throttle
+AGENT_SPEED = 1.0   # the agent steps one whole tile at a time
 GOAL_RADIUS = 0.5
 
 N_LEVELS = 6
@@ -27,8 +28,22 @@ LEVEL_NAMES = {
     3: "Stationary guard",
     4: "One patrol",
     5: "Two patrols",
-    6: "Random",
+    6: "Three patrols",
 }
+
+# Test levels: the map of level 6 with other guards. Never trained on; they
+# measure whether an agent that solves level 6 watches the guards or has only
+# learned the three it was trained with.
+TEST_LEVELS = ("6a", "6b", "6c")
+TEST_LEVEL_NAMES = {
+    "6a": "New timing",
+    "6b": "New routes",
+    "6c": "New guards",
+}
+
+# Not one of the six: ``StealthEnv(level=RANDOM)`` builds a new map every
+# episode (see ``stealth.generator``).
+RANDOM = "random"
 
 
 @dataclass(eq=False)
@@ -39,10 +54,11 @@ class LevelSpec:
     start_tiles: tuple[Tile, ...]
     goal_tiles: tuple[Tile, ...]
     guards: tuple[GuardSpec, ...] = ()
-    max_steps: int = 500
+    max_steps: int = 100
     # True: every episode each patrol starts at a random point of its route, so
     # the agent has to watch the guards rather than learn when to run.
     random_phase: bool = False
+    variant: str = ""                 # "a", "b", "c" for the test levels 6a-6c
     _dist_cache: dict = field(default_factory=dict, repr=False)
     _traj_cache: dict = field(default_factory=dict, repr=False)
 
@@ -50,7 +66,12 @@ class LevelSpec:
         """The same level with other guards (e.g. patrols at different phases)."""
         return LevelSpec(self.number, self.name, self.walls, self.start_tiles,
                          self.goal_tiles, tuple(guards), self.max_steps,
-                         self.random_phase, _dist_cache=self._dist_cache)
+                         self.random_phase, self.variant, _dist_cache=self._dist_cache)
+
+    @property
+    def label(self) -> str:
+        """"4", "6", "6a", ... - what to pass to ``get_level`` to get this level."""
+        return f"{self.number}{self.variant}"
 
     def distance_field(self, goal: Tile) -> np.ndarray:
         if goal not in self._dist_cache:
@@ -171,7 +192,7 @@ _MAP_4 = (
     "####################",
 )
 _GUARDS_4 = (
-    patrol([(10.5, 2.0), (10.5, 12.0)], pause=10),
+    patrol([(10.5, 2.5), (10.5, 11.5)], pause=2),
 )
 
 # --------------------------------------------------------------------------
@@ -197,38 +218,87 @@ _MAP_5 = (
     "####################",
 )
 _GUARDS_5 = (
-    patrol([(7.5, 2.0), (7.5, 12.0)], pause=10),
+    patrol([(7.5, 2.5), (7.5, 11.5)], pause=2),
     patrol([(12.5, 4.5), (15.5, 4.5), (15.5, 9.5), (12.5, 9.5)], loop=True),
+)
+
+# --------------------------------------------------------------------------
+# Level 6: the map of level 5 with a third guard, walking up and down the
+# middle of the room between the broken wall and the block. Past the wall
+# there is now no stretch that is never watched.
+# --------------------------------------------------------------------------
+_MAP_6 = _MAP_5
+_GUARDS_6 = _GUARDS_5 + (
+    patrol([(10.5, 3.5), (10.5, 10.5)], pause=2),
+)
+
+# --------------------------------------------------------------------------
+# Test levels 6a-6c: the map, starts, goals and step limit of level 6; only
+# the guards differ, a little more from one to the next.
+#   6a  the same three routes with other timing: the first patrol no longer
+#       pauses at its ends, the third pauses for five steps instead of two, and
+#       the one circling the block stops for a step at each corner.
+#   6b  the same kinds of guard on other routes: both up-and-down patrols are
+#       one column to the right and walk further, and the block is circled the
+#       other way round.
+#   6c  guards of kinds level 6 does not have: one standing still in the
+#       middle of the room, and two walking left and right along the passages
+#       above and below the block.
+# --------------------------------------------------------------------------
+_GUARDS_6A = (
+    patrol([(7.5, 2.5), (7.5, 11.5)], pause=0),
+    patrol([(12.5, 4.5), (15.5, 4.5), (15.5, 9.5), (12.5, 9.5)], loop=True, pause=1),
+    patrol([(10.5, 3.5), (10.5, 10.5)], pause=5),
+)
+_GUARDS_6B = (
+    patrol([(8.5, 1.5), (8.5, 12.5)], pause=2),
+    patrol([(12.5, 4.5), (12.5, 9.5), (15.5, 9.5), (15.5, 4.5)], loop=True),
+    patrol([(11.5, 2.5), (11.5, 11.5)], pause=2),
+)
+_GUARDS_6C = (
+    stationary(10.5, 6.5),
+    patrol([(7.5, 3.5), (15.5, 3.5)], pause=2),
+    patrol([(15.5, 10.5), (7.5, 10.5)], pause=2),
 )
 
 _HAND_MADE = {
     # map, guards, max steps, random patrol start
-    1: (_MAP_1, (), 400, False),
-    2: (_MAP_2, (), 400, False),
-    3: (_MAP_3, _GUARDS_3, 400, False),
-    4: (_MAP_4, _GUARDS_4, 600, True),
-    5: (_MAP_5, _GUARDS_5, 800, True),
+    1: (_MAP_1, (), 80, False),
+    2: (_MAP_2, (), 80, False),
+    3: (_MAP_3, _GUARDS_3, 80, False),
+    4: (_MAP_4, _GUARDS_4, 120, True),
+    5: (_MAP_5, _GUARDS_5, 160, True),
+    6: (_MAP_6, _GUARDS_6, 160, True),
 }
-_cache: dict[int, LevelSpec] = {}
+_TEST_GUARDS = {"6a": _GUARDS_6A, "6b": _GUARDS_6B, "6c": _GUARDS_6C}
+_cache: dict = {}
 
 
-def get_level(number: int) -> LevelSpec:
-    """One of the fixed levels 1-5."""
-    if number not in _HAND_MADE:
-        raise ValueError(f"no hand-made level {number}")
+def get_level(number) -> LevelSpec:
+    """One of the fixed levels 1-6, or a test level "6a", "6b", "6c"."""
+    if number not in _HAND_MADE and number not in _TEST_GUARDS:
+        raise ValueError(f"no hand-made level {number!r}")
     if number not in _cache:
-        rows, guards, max_steps, random_phase = _HAND_MADE[number]
-        walls, starts, goals = parse_map(rows)
-        _cache[number] = LevelSpec(number, LEVEL_NAMES[number], walls, starts,
-                                   goals, tuple(guards), max_steps, random_phase)
+        if number in _TEST_GUARDS:
+            base = get_level(N_LEVELS)
+            _cache[number] = LevelSpec(
+                base.number, TEST_LEVEL_NAMES[number], base.walls, base.start_tiles,
+                base.goal_tiles, _TEST_GUARDS[number], base.max_steps, base.random_phase,
+                variant=number[1:], _dist_cache=base._dist_cache)
+        else:
+            rows, guards, max_steps, random_phase = _HAND_MADE[number]
+            walls, starts, goals = parse_map(rows)
+            _cache[number] = LevelSpec(number, LEVEL_NAMES[number], walls, starts,
+                                       goals, tuple(guards), max_steps, random_phase)
     return _cache[number]
 
 
 def build_level(level, rng: np.random.Generator, random_config=None) -> LevelSpec:
-    """Resolve a level number (1-6) or a ready LevelSpec into a LevelSpec."""
+    """Resolve a level number (1-6), a test level ("6a"-"6c"), ``RANDOM`` or a
+    ready LevelSpec into a LevelSpec."""
     if isinstance(level, LevelSpec):
         return level
-    if level == N_LEVELS:
+    if level == RANDOM:
         from .generator import RandomLevelConfig, generate_level
         return generate_level(rng, random_config or RandomLevelConfig())
-    return get_level(int(level))
+    return get_level(level if level in TEST_LEVELS else int(level))
