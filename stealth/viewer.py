@@ -49,7 +49,6 @@ def run(level=1, policy: str = "human", seed: int | None = None,
     env = StealthEnv(level=level)
     renderer = Renderer(tile_px=tile_px, window=True, caption="Stealth viewer")
     pol = load_policy(policy, env)
-    policy_name = getattr(pol, "name", policy)
     options = ViewOptions()
     stats: dict = {}
 
@@ -136,15 +135,7 @@ def run(level=1, policy: str = "human", seed: int | None = None,
         if episodes is not None and finished >= episodes and hold <= 0:
             running = False
 
-        s = stats.get(_stats_key(env.level), _blank_stats())
-        rate = f"{100 * s['goal'] / s['episodes']:.0f}%" if s["episodes"] else "-"
-        hud = {
-            "left": f"policy {policy_name}   seed {ep_seed}   speed {speed:g}x"
-                    + ("   PAUSED" if paused else ""),
-            "right": f"episodes {s['episodes']}   success {rate}   "
-                     f"caught {s['caught']}   timeout {s['timeout']}",
-        }
-        renderer.draw(env, options, trail, hud, banner=env.outcome)
+        renderer.draw(env, options, trail, banner=env.outcome)
         renderer.present(fps * min(speed, 1.0))
 
         frames += 1

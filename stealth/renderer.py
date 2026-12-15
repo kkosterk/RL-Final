@@ -26,14 +26,11 @@ AGENT = (90, 180, 255)
 GUARD = (235, 80, 80)
 ROUTE = (150, 84, 84)
 TEXT = (222, 226, 235)
-MUTED = (138, 146, 162)
 OUTCOME = {
     "goal": ("GOAL REACHED", GOAL),
     "caught": ("CAUGHT", GUARD),
     "timeout": ("TIME OUT", (235, 185, 80)),
 }
-KEY_HINTS = ("1-6 level   R replay   N next   Space pause   . step   +/- speed   "
-             "V zones   T trail   O agent view   Esc quit")
 
 
 @dataclass
@@ -44,8 +41,7 @@ class ViewOptions:
 
 
 class Renderer:
-    HUD_H = 52
-    FOOTER_H = 24
+    HUD_H = 32
 
     def __init__(self, tile_px: int = 40, window: bool = True,
                  caption: str = "Stealth"):
@@ -54,7 +50,7 @@ class Renderer:
         self.tile = int(tile_px)
         self.map_w = GRID_W * self.tile
         self.map_h = GRID_H * self.tile
-        self.size = (self.map_w, self.HUD_H + self.map_h + self.FOOTER_H)
+        self.size = (self.map_w, self.HUD_H + self.map_h)
         self.window = window
         if window:
             self.screen = pygame.display.set_mode(self.size)
@@ -70,15 +66,14 @@ class Renderer:
 
     # ------------------------------------------------------------------
     def draw(self, env, options: ViewOptions | None = None, trail=None,
-             hud: dict | None = None, banner: str | None = None) -> None:
+             banner: str | None = None) -> None:
         """Draw one frame.
 
-        hud: optional extra text, keys ``left`` and ``right`` (second HUD line).
         banner: an outcome name ("goal", "caught", "timeout") to show big.
         """
         options = options or ViewOptions()
         self.screen.fill(BG)
-        self._draw_hud(env, hud or {})
+        self._draw_hud(env)
         area = self.screen.subsurface(self._map_rect)
         if options.show_obs:
             self._draw_obs(area, env)
@@ -86,8 +81,6 @@ class Renderer:
             self._draw_world(area, env, options, trail)
         if banner in OUTCOME:
             self._draw_banner(area, *OUTCOME[banner])
-        hint = self.small.render(KEY_HINTS, True, MUTED)
-        self.screen.blit(hint, (10, self.HUD_H + self.map_h + 5))
 
     def present(self, fps: float = 0, pump: bool = False) -> None:
         if self.window:
@@ -108,18 +101,14 @@ class Renderer:
     def _px(self, x: float, y: float) -> tuple[int, int]:
         return int(round(x * self.tile)), int(round(y * self.tile))
 
-    def _draw_hud(self, env, hud: dict) -> None:
+    def _draw_hud(self, env) -> None:
+        """Top bar: the level on the left, the step count on the right."""
         level = env.level
         left = f"Level {level.label}: {level.name}"
-        right = f"step {env.steps}/{env.max_steps}   return {env.episode_return:+.2f}"
-        self.screen.blit(self.font.render(left, True, TEXT), (10, 7))
+        right = f"step {env.steps}/{env.max_steps}"
+        self.screen.blit(self.font.render(left, True, TEXT), (10, 8))
         surf = self.font.render(right, True, TEXT)
-        self.screen.blit(surf, (self.map_w - surf.get_width() - 10, 7))
-        if hud.get("left"):
-            self.screen.blit(self.small.render(hud["left"], True, MUTED), (10, 30))
-        if hud.get("right"):
-            surf = self.small.render(hud["right"], True, MUTED)
-            self.screen.blit(surf, (self.map_w - surf.get_width() - 10, 30))
+        self.screen.blit(surf, (self.map_w - surf.get_width() - 10, 8))
 
     def _draw_world(self, area, env, options: ViewOptions, trail) -> None:
         t = self.tile
@@ -164,10 +153,6 @@ class Renderer:
             body = int(GUARD_BODY_RADIUS * t)
             pygame.draw.circle(area, GUARD, centre, body)
             pygame.draw.circle(area, (60, 16, 16), centre, body, 2)
-            if not g.spec.is_stationary:
-                tip = (centre[0] + int(math.cos(g.heading) * body * 1.7),
-                       centre[1] + int(math.sin(g.heading) * body * 1.7))
-                pygame.draw.line(area, GUARD, centre, tip, 3)
         centre = self._px(*env.agent_pos)
         body = int(env.agent_radius * t)
         pygame.draw.circle(area, AGENT, centre, body)
