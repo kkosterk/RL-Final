@@ -2,6 +2,9 @@
 
     python docs/figures/make_figures.py          # reads runs/, writes docs/figures/*.png
 
+Figures 3, 5 and 6 need runs 3, 6, 8 and 10, which are only in the git history
+(commit 0701e45). Without those folders they are skipped and the saved PNGs stay.
+
 Colour follows the thing plotted, the same in every figure:
 blue = trained on level 6 only (the baseline), orange = trained with the curriculum.
 """
@@ -39,6 +42,14 @@ plt.rcParams.update({
 
 
 # ------------------------------------------------------------------ data
+def have(*runs: str) -> bool:
+    """Whether these run folders are present; says so when a figure is skipped."""
+    missing = [run for run in runs if not (RUNS / run).is_dir()]
+    if missing:
+        print(f"figure skipped, not in runs/: {', '.join(missing)}")
+    return not missing
+
+
 def episodes(run: str) -> list[dict]:
     with open(RUNS / run / "episodes.csv") as f:
         return [{"step": int(r["global_step"]), "level": int(r["level"]),
@@ -363,11 +374,14 @@ if __name__ == "__main__":
     fig_two_arms("run7", "fig2_curriculum.png",
                  "Approach 1: the six-level curriculum (default reward)",
                  "1M steps each, seed 0. The curriculum spends a sixth of the steps on each level.")
-    fig_whatif()
+    if have("run8"):
+        fig_whatif()
     fig_two_arms("run9", "fig4_progress_reward.png",
                  "Approach 3: stronger progress reward (0.1 per tile instead of 0.02)",
                  "1M steps each, seed 0. Everything else as in approach 1.")
-    fig_generalization()
-    print(fig_grid_movement())
+    if have("run10"):
+        fig_generalization()
+    if have("run3", "run6"):
+        print(fig_grid_movement())
     fig_all_levels()
     fig_level6_start_end()

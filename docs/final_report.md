@@ -1,8 +1,10 @@
 # Does a curriculum help a PPO agent learn a stealth game?
 
 Final project write-up, organised by the grading rubric. Every number comes
-from the run folders under `runs/` (one seed per run unless stated). Figures
-are redrawn by `python docs/figures/make_figures.py`.
+from a training run (one seed per run unless stated). The two main runs, 7 and
+9, are in `runs/`; the folders of the other runs named below are in the git
+history, at commit `0701e45`. Figures are redrawn by
+`python docs/figures/make_figures.py`.
 
 **In one paragraph.** A PPO agent has to cross a room to a goal without coming
 near any of three patrolling guards. Trained on that level alone with the

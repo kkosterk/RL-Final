@@ -3,7 +3,7 @@
 Trained 2026-12-14 on one T4 GPU each, seed 0. Identical to
 [run 7](../run7/README.md) except for one setting: the progress reward is 0.1
 per tile instead of 0.02 (`--progress-reward 0.1`), the change that
-[run 8](../run8/README.md) found gets the level-6-only agent unstuck.
+run 8 (in the git history, at commit `0701e45`) found gets the level-6-only agent unstuck.
 
 | Folder | What was trained | Wall time |
 |---|---|---|

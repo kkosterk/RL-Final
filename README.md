@@ -164,8 +164,9 @@ PPO_CHECKPOINT=runs/curriculum_seed0/checkpoints/final.pt python -m stealth.view
 
 ### Replays of the trained agents
 
-The repository holds the result tables of every run in `runs/` and the final
-policy of runs 7-10, so the agents can be watched without training:
+The repository holds the result tables and final policies of the two main runs,
+7 and 9, so the agents can be watched without training (the other runs are in
+the git history, at commit `0701e45`):
 
 ```
 PPO_CHECKPOINT=runs/run7/level6/checkpoints/final.pt     python -m stealth.viewer --level 6 --policy ppo.play:load   # baseline: waits, never reaches the goal
@@ -177,9 +178,7 @@ PPO_CHECKPOINT=runs/run9/curriculum/checkpoints/final.pt python -m stealth.viewe
 | Run | Policies (`runs/<run>/<name>/checkpoints/final.pt`) |
 |---|---|
 | `run7` | `level6` (the baseline), `curriculum` - default reward, 1M steps |
-| `run8` | `no_guards`, `no_catch_penalty`, `progress_x5` - level 6 only, one change each |
 | `run9` | `level6`, `curriculum` - progress reward 0.1, 1M steps |
-| `run10` | `level6`, `curriculum` - progress reward 0.1, 500k steps |
 
 In the viewer, `1`-`6` switch level, `R` replays the episode, `N` starts the next one.
 
